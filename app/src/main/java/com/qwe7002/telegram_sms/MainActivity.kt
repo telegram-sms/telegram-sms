@@ -1009,6 +1009,8 @@ class MainActivity : AppCompatActivity() {
                 val positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 positiveButton.setOnClickListener({
                     var hasError = false
+                    val portText = proxyPort.text.toString()
+                    val port = portText.toIntOrNull()?.takeIf { it in 1..65535 }
                     if (proxyEnable.isChecked) {
                         if (proxyHost.text.toString().isEmpty()) {
                             view.findViewById<TextInputLayout>(R.id.proxy_host_layout).error =
@@ -1016,12 +1018,10 @@ class MainActivity : AppCompatActivity() {
                             hasError = true
                         }
                         val portLayout = view.findViewById<TextInputLayout>(R.id.proxy_port_layout)
-                        if (proxyPort.text.toString().isEmpty()) {
+                        if (portText.isEmpty()) {
                             portLayout.error = "Proxy port can not be empty."
                             hasError = true
-                        }
-                        val port = proxyPort.text.toString().toInt()
-                        if (port !in 1..65535) {
+                        } else if (port == null) {
                             portLayout.error = "Proxy port must be between 1 and 65535."
                             hasError = true
                         }
@@ -1029,7 +1029,7 @@ class MainActivity : AppCompatActivity() {
                     if (!hasError) {
                         proxyMMKV.putBoolean("enable", proxyEnable.isChecked)
                         proxyMMKV.putString("host", proxyHost.text.toString())
-                        proxyMMKV.putInt("port", proxyPort.text.toString().toInt())
+                        port?.let { proxyMMKV.putInt("port", it) }
                         proxyMMKV.putString("username", proxyUsername.text.toString())
                         proxyMMKV.putString("password", proxyPassword.text.toString())
                         Thread {
